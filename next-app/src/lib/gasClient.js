@@ -122,8 +122,13 @@ export const gasClient = {
     return this.request({ mode: 'getPrayersAllGroups', groupIds }, 'GET', timeoutMs);
   },
 
-  savePrayer(data) {
-    return this.request({ ...data, mode: 'savePrayer' });
+  async savePrayer(data) {
+    const result = await this.request({ ...data, mode: 'savePrayer' });
+    // GAS가 권한/내부 오류로 success:false 를 돌려줘도 저장된 것처럼 보이던 문제 방지
+    if (!result || result.success !== true) {
+      throw new Error('저장 실패: 서버(Apps Script) 오류 또는 권한 문제입니다.');
+    }
+    return result;
   },
 
   saveNote(data) {
